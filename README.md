@@ -126,18 +126,6 @@ Deberías ver la persona creada. En UI: **Refrescar** y verás la fila (sin badg
 
 ---
 
-## 5) Logging profesional (JSON + MDC)
-- Config **logback-spring.xml** con `logstash-logback-encoder` (JSON).  
-- Filtro `RequestLoggingFilter` agrega `requestId`, `method`, `path`, `status`, `elapsedMs` al **MDC**.  
-- Útil para centralizar en ELK/OpenSearch posteriormente.
-
-Ejemplo de `curl` para ver `X-Request-Id` propagado:
-```bash
-curl -H "X-Request-Id: demo-123" http://localhost:8080/api/v1/persons
-```
-
----
-
 ## 6) Tests locales (incluye Testcontainers)
 ```bash
 cd backend
