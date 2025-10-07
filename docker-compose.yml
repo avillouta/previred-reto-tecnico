@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: people
+      POSTGRES_USER: people
+      POSTGRES_PASSWORD: people
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U people -d people"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    image: local/reto-tecnico-backend:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      #- LOGGING_LEVEL_ROOT=DEBUG
+      #- LOGGING_LEVEL_org.springframework.web=DEBUG
+      #- LOGGING_LEVEL_org.springframework.validation=DEBUG
+      #- LOGGING_LEVEL_org.hibernate.validator=DEBUG
+      #- SERVER_ERROR_INCLUDE_MESSAGE=always
+      #- SERVER_ERROR_INCLUDE_BINDING_ERRORS=always
+      # opcional (solo dev):
+      #- SERVER_ERROR_INCLUDE_STACKTRACE=ALWAYS
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080/api/v1
+    image: local/reto-tecnico-frontend:latest
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata: {}

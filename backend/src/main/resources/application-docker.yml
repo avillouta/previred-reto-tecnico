@@ -1,0 +1,38 @@
+# Configuración para cuando se usa Docker Compose
+
+spring:
+  # Base de Datos Principal (PostgreSQL)
+  datasource:
+    url: jdbc:postgresql://db:5432/people
+    username: people
+    password: people
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update # Actualizar tablas automáticamente
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # Base de Datos de Staging (H2 in-memory, para simplicidad en la demo)
+  staging:
+    enabled: true
+    datasource:
+      url: jdbc:h2:mem:staging_db
+      driver-class-name: org.h2.Driver
+      username: sa
+      password:
+    jpa:
+      hibernate:
+        ddl-auto: update
+
+  # Configuración de RabbitMQ (utiliza el servicio 'rabbitmq' de Docker Compose)
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+
+server:
+  port: 8080
